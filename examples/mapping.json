@@ -1,0 +1,9 @@
+{
+  "group": "/DATA_DS/G_INVOICE",
+  "fields": [
+    "REFERENCE",
+    "SUPPLIER",
+    "CCY",
+    "AMOUNT"
+  ]
+}

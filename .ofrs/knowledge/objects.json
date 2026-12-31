@@ -1,0 +1,214 @@
+{
+  "AP_INVOICE_LINES_ALL": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/25d/oedmf/apinvoicelinesall-16481.html",
+    "columns": [
+      "INVOICE_ID",
+      "LINE_NUMBER",
+      "LINE_TYPE_LOOKUP_CODE",
+      "AMOUNT"
+    ]
+  },
+  "AP_INVOICES_ALL": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26a/oedmf/apinvoicesall-26171.html",
+    "columns": [
+      "INVOICE_ID",
+      "ORG_ID",
+      "INVOICE_DATE",
+      "INVOICE_NUM",
+      "INVOICE_CURRENCY_CODE",
+      "ATTRIBUTE1",
+      "ATTRIBUTE_CATEGORY",
+      "VENDOR_ID",
+      "VENDOR_SITE_ID",
+      "LEGAL_ENTITY_ID",
+      "INVOICE_TYPE_LOOKUP_CODE",
+      "PARTY_ID",
+      "INVOICE_AMOUNT"
+    ]
+  },
+  "PO_LINES_ALL": {
+    "source": "https://docs.oracle.com/en/cloud/saas/procurement/26b/oedmp/polinesall-25631.html",
+    "columns": [
+      "PO_HEADER_ID",
+      "PO_LINE_ID",
+      "LINE_NUM",
+      "ITEM_ID",
+      "QUANTITY",
+      "UNIT_PRICE"
+    ]
+  },
+  "PO_HEADERS_ALL": {
+    "source": "https://docs.oracle.com/en/cloud/saas/procurement/26a/oedmp/poheadersall-4361.html",
+    "columns": [
+      "PO_HEADER_ID",
+      "SEGMENT1",
+      "PRC_BU_ID",
+      "CREATION_DATE",
+      "CURRENCY_CODE",
+      "TYPE_LOOKUP_CODE",
+      "VENDOR_ID",
+      "VENDOR_SITE_ID",
+      "AGENT_ID"
+    ]
+  },
+  "RA_CUSTOMER_TRX_LINES_ALL": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/25d/oedmf/racustomertrxlinesall-28421.html",
+    "columns": [
+      "CUSTOMER_TRX_ID",
+      "CUSTOMER_TRX_LINE_ID",
+      "LINE_TYPE",
+      "EXTENDED_AMOUNT"
+    ]
+  },
+  "RA_CUSTOMER_TRX_ALL": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26a/oedmf/racustomertrxall-5321.html",
+    "columns": [
+      "CUSTOMER_TRX_ID",
+      "TRX_NUMBER",
+      "TRX_DATE",
+      "ORG_ID",
+      "INVOICE_CURRENCY_CODE",
+      "LEGAL_ENTITY_ID"
+    ]
+  },
+  "GL_JE_HEADERS": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26a/oedmf/gljeheaders-6524.html",
+    "columns": [
+      "JE_HEADER_ID",
+      "LEDGER_ID",
+      "CURRENCY_CODE",
+      "STATUS",
+      "LEGAL_ENTITY_ID"
+    ]
+  },
+  "GL_JE_LINES": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26a/oedmf/gljelines-24789.html",
+    "columns": [
+      "JE_HEADER_ID",
+      "JE_LINE_NUM",
+      "EFFECTIVE_DATE",
+      "CODE_COMBINATION_ID",
+      "ACCOUNTED_DR",
+      "ACCOUNTED_CR",
+      "ENTERED_DR",
+      "ENTERED_CR"
+    ]
+  },
+  "GL_CODE_COMBINATIONS": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26b/oedmf/glcodecombinations-22007.html",
+    "columns": [
+      "CODE_COMBINATION_ID",
+      "CHART_OF_ACCOUNTS_ID",
+      "SEGMENT1"
+    ]
+  },
+  "FA_BOOKS": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26b/oedmf/fabooks-14127.html",
+    "columns": [
+      "ASSET_ID",
+      "BOOK_TYPE_CODE",
+      "DATE_EFFECTIVE",
+      "DATE_INEFFECTIVE",
+      "COST"
+    ]
+  },
+  "FA_ADDITIONS_B": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26b/oedmf/faadditionsb-6728.html",
+    "columns": [
+      "ASSET_ID",
+      "ASSET_NUMBER"
+    ]
+  },
+  "CE_STATEMENT_HEADERS": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26a/oedmf/cestatementheaders-24194.html",
+    "columns": [
+      "STATEMENT_HEADER_ID",
+      "BANK_ACCOUNT_ID",
+      "STATEMENT_NUMBER"
+    ]
+  },
+  "CE_STATEMENT_LINES": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/25d/oedmf/cestatementlines-7567.html",
+    "columns": [
+      "STATEMENT_HEADER_ID",
+      "STATEMENT_LINE_ID",
+      "BOOKING_DATE",
+      "AMOUNT"
+    ]
+  },
+  "PJF_PROJECTS_ALL_B": {
+    "source": "https://docs.oracle.com/en/cloud/saas/project-management/25c/oedpp/pjfprojectsallb-17170.html",
+    "columns": [
+      "PROJECT_ID",
+      "SEGMENT1",
+      "ORG_ID",
+      "START_DATE",
+      "COMPLETION_DATE",
+      "LEGAL_ENTITY_ID"
+    ]
+  },
+  "INV_MATERIAL_TXNS": {
+    "source": "https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/25d/oedsc/invmaterialtxns-17652.html",
+    "columns": [
+      "TRANSACTION_ID",
+      "ORGANIZATION_ID",
+      "INVENTORY_ITEM_ID",
+      "TRANSACTION_DATE",
+      "TRANSACTION_QUANTITY",
+      "TRANSACTION_UOM"
+    ]
+  },
+  "PER_ALL_ASSIGNMENTS_M": {
+    "source": "https://docs.oracle.com/en/cloud/saas/human-resources/oedmh/perallassignmentsm-25478.html",
+    "columns": [
+      "ASSIGNMENT_ID",
+      "BUSINESS_GROUP_ID",
+      "EFFECTIVE_START_DATE",
+      "EFFECTIVE_END_DATE",
+      "EFFECTIVE_LATEST_CHANGE",
+      "ASSIGNMENT_TYPE",
+      "ORGANIZATION_ID",
+      "EFFECTIVE_SEQUENCE",
+      "VENDOR_ID",
+      "VENDOR_SITE_ID",
+      "LEGAL_ENTITY_ID"
+    ]
+  },
+  "AR_CASH_RECEIPTS_ALL": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26b/oedmf/arcashreceiptsall-24367.html",
+    "columns": [
+      "CASH_RECEIPT_ID",
+      "RECEIPT_NUMBER",
+      "ORG_ID",
+      "RECEIPT_DATE",
+      "CURRENCY_CODE",
+      "AMOUNT",
+      "LEGAL_ENTITY_ID"
+    ]
+  },
+  "AP_CHECKS_ALL": {
+    "source": "https://docs.oracle.com/en/cloud/saas/financials/26b/oedmf/apchecksall-4467.html",
+    "columns": [
+      "CHECK_ID",
+      "CHECK_NUMBER",
+      "ORG_ID",
+      "CHECK_DATE",
+      "CURRENCY_CODE",
+      "AMOUNT",
+      "VENDOR_ID",
+      "VENDOR_SITE_ID",
+      "LEGAL_ENTITY_ID",
+      "PARTY_ID"
+    ]
+  },
+  "POR_REQUISITION_HEADERS_ALL": {
+    "source": "https://docs.oracle.com/en/cloud/saas/procurement/26d/oedmp/porrequisitionheadersall-24523.html",
+    "columns": [
+      "REQUISITION_HEADER_ID",
+      "REQUISITION_NUMBER",
+      "REQ_BU_ID",
+      "CREATION_DATE",
+      "DOCUMENT_STATUS"
+    ]
+  }
+}

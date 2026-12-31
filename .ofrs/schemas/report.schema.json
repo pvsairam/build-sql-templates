@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "profile": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 60,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 /.,&()_-]*$"
+    },
+    "brand": {
+      "type": "string",
+      "maxLength": 60,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 /.,&()_-]*$"
+    },
+    "footer": {
+      "type": "string",
+      "maxLength": 60,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 /.,&()_-]*$"
+    },
+    "accent": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{6}$"
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 60,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9 /.,&()_-]*$"
+      }
+    },
+    "decimals": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "orientation": {
+      "enum": [
+        "portrait",
+        "landscape",
+        "auto"
+      ]
+    },
+    "numeric": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]{0,62}$"
+      },
+      "uniqueItems": true
+    },
+    "total": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{0,62}$"
+    },
+    "split": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{0,62}$"
+    },
+    "subgroup": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{0,62}$"
+    },
+    "version": {
+      "enum": [
+        "1.0",
+        "2.0"
+      ]
+    },
+    "xml": {
+      "type": "string"
+    },
+    "mapping": {
+      "type": "string"
+    },
+    "access": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,62}$"
+        },
+        "column": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,62}$"
+        },
+        "review_id": {
+          "type": "string",
+          "maxLength": 60,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 /.,&()_-]*$"
+        }
+      },
+      "required": [
+        "view",
+        "column",
+        "review_id"
+      ],
+      "additionalProperties": false
+    },
+    "flexfield": {
+      "type": "object",
+      "properties": {
+        "alias": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,62}$"
+        },
+        "review_id": {
+          "type": "string",
+          "maxLength": 60,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 /.,&()_-]*$"
+        }
+      },
+      "required": [
+        "alias",
+        "review_id"
+      ],
+      "additionalProperties": false
+    },
+    "logo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,59}$"
+    },
+    "datasource": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_. -]{0,79}$"
+    },
+    "folder": {
+      "type": "string",
+      "pattern": "^/shared/Custom(/[A-Za-z0-9_-]+)*$"
+    }
+  }
+}

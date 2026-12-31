@@ -10,6 +10,17 @@ Five skills for Codex and Claude Code. Use them to write a BI Publisher query or
 | Transform XML | `$build-xsl` | `/build-xsl` |
 | Build a report | `$build-report` | `/build-report` |
 
+## Choose a join style
+
+New SQL uses traditional Oracle joins by default. Tables appear together in FROM, join conditions go in WHERE and (+) marks the optional side. This applies to build-sql and build-report.
+
+~~~text
+$build-sql List AP invoices with their invoice lines.
+/build-sql List AP invoices with their invoice lines using ANSI joins.
+~~~
+
+Ask for old style or legacy joins to select the default explicitly. New style means ANSI. For scripted builds, use `--join-style legacy` or `--join-style ansi`. The flag takes precedence over the request text, then the report specification (`"join_style": "ansi"`).
+
 ## Get started
 
 Open the repository root in a new session. Keep `.agents`, `.claude` and `.ofrs` together. You can ask for SQL directly.

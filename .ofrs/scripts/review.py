@@ -28,8 +28,29 @@ def review_sql(code, db=None):
         checks.append("Check wildcard projection")
     if tree.find(exp.Distinct):
         checks.append("Check duplicate suppression and join grain")
-    for j in tree.find_all(exp.Join):
-        if not (j.args.get("on") or j.args.get("using")):
+    for block in tree.find_all(exp.Select):
+        joins = block.args.get("joins", [])
+        if not joins or not block.args.get("from_"):
+            continue
+        reached = {block.args["from_"].this.alias_or_name.upper()}
+        edges = []
+        for join in joins:
+            if join.args.get("using"):
+                reached.add(join.this.alias_or_name.upper())
+        for condition in [block.args.get("where"), *(j.args.get("on") for j in joins)]:
+            if condition is None:
+                continue
+            for eq in condition.find_all(exp.EQ):
+                if eq.find_ancestor(exp.Select) is block and all(
+                    isinstance(c, exp.Column) and c.table
+                    for c in (eq.this, eq.expression)
+                ):
+                    edges.append({eq.this.table.upper(), eq.expression.table.upper()})
+        for _ in joins:
+            for edge in edges:
+                if reached & edge:
+                    reached.update(edge)
+        if any(j.this.alias_or_name.upper() not in reached for j in joins):
             checks.append("Possible Cartesian product")
     if re.search(r"(?i)\b(TRUNC|TO_CHAR|NVL|UPPER)\s*\(", code):
         checks.append("Check function placement and predicate selectivity")

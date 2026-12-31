@@ -15,7 +15,10 @@ RECIPES = {
     "ap-lines": (
         "Payables invoice lines",
         "h.INVOICE_ID h.INVOICE_NUM h.INVOICE_DATE l.LINE_NUMBER l.LINE_TYPE_LOOKUP_CODE h.INVOICE_CURRENCY_CODE l.AMOUNT",
-        "AP_INVOICES_ALL h JOIN AP_INVOICE_LINES_ALL l ON l.INVOICE_ID = h.INVOICE_ID",
+        (
+            "AP_INVOICES_ALL h",
+            ("AP_INVOICE_LINES_ALL l", "l.INVOICE_ID", "h.INVOICE_ID", False),
+        ),
         "h.ORG_ID P_BU_ID",
         "h.INVOICE_DATE",
         "INVOICE_ID LINE_NUMBER",
@@ -24,7 +27,15 @@ RECIPES = {
     "ar-lines": (
         "Receivables transaction lines",
         "h.CUSTOMER_TRX_ID h.TRX_NUMBER h.TRX_DATE l.CUSTOMER_TRX_LINE_ID l.LINE_TYPE h.INVOICE_CURRENCY_CODE l.EXTENDED_AMOUNT",
-        "RA_CUSTOMER_TRX_ALL h JOIN RA_CUSTOMER_TRX_LINES_ALL l ON l.CUSTOMER_TRX_ID = h.CUSTOMER_TRX_ID",
+        (
+            "RA_CUSTOMER_TRX_ALL h",
+            (
+                "RA_CUSTOMER_TRX_LINES_ALL l",
+                "l.CUSTOMER_TRX_ID",
+                "h.CUSTOMER_TRX_ID",
+                False,
+            ),
+        ),
         "h.ORG_ID P_BU_ID",
         "h.TRX_DATE",
         "CUSTOMER_TRX_LINE_ID",
@@ -33,7 +44,10 @@ RECIPES = {
     "po-lines": (
         "Purchasing document lines",
         "h.PO_HEADER_ID h.SEGMENT1:DOCUMENT_NUMBER h.TYPE_LOOKUP_CODE l.PO_LINE_ID l.LINE_NUM l.ITEM_ID l.QUANTITY l.UNIT_PRICE h.CURRENCY_CODE",
-        "PO_HEADERS_ALL h JOIN PO_LINES_ALL l ON l.PO_HEADER_ID = h.PO_HEADER_ID",
+        (
+            "PO_HEADERS_ALL h",
+            ("PO_LINES_ALL l", "l.PO_HEADER_ID", "h.PO_HEADER_ID", False),
+        ),
         "h.PRC_BU_ID P_BU_ID",
         "h.CREATION_DATE",
         "PO_LINE_ID",
@@ -42,7 +56,16 @@ RECIPES = {
     "gl-journal": (
         "Journal lines",
         "h.LEDGER_ID h.JE_HEADER_ID l.JE_LINE_NUM l.EFFECTIVE_DATE h.STATUS h.CURRENCY_CODE l.CODE_COMBINATION_ID c.CHART_OF_ACCOUNTS_ID l.ENTERED_DR l.ENTERED_CR l.ACCOUNTED_DR l.ACCOUNTED_CR",
-        "GL_JE_HEADERS h JOIN GL_JE_LINES l ON l.JE_HEADER_ID = h.JE_HEADER_ID LEFT JOIN GL_CODE_COMBINATIONS c ON c.CODE_COMBINATION_ID = l.CODE_COMBINATION_ID",
+        (
+            "GL_JE_HEADERS h",
+            ("GL_JE_LINES l", "l.JE_HEADER_ID", "h.JE_HEADER_ID", False),
+            (
+                "GL_CODE_COMBINATIONS c",
+                "c.CODE_COMBINATION_ID",
+                "l.CODE_COMBINATION_ID",
+                True,
+            ),
+        ),
         "h.LEDGER_ID P_LEDGER_ID",
         "l.EFFECTIVE_DATE",
         "JE_HEADER_ID JE_LINE_NUM",
@@ -51,7 +74,7 @@ RECIPES = {
     "fa-book": (
         "Asset book snapshot",
         "b.ASSET_ID a.ASSET_NUMBER b.BOOK_TYPE_CODE b.DATE_EFFECTIVE b.DATE_INEFFECTIVE b.COST",
-        "FA_BOOKS b JOIN FA_ADDITIONS_B a ON a.ASSET_ID = b.ASSET_ID",
+        ("FA_BOOKS b", ("FA_ADDITIONS_B a", "a.ASSET_ID", "b.ASSET_ID", False)),
         "b.BOOK_TYPE_CODE P_BOOK",
         "book",
         "ASSET_ID BOOK_TYPE_CODE",
@@ -60,7 +83,15 @@ RECIPES = {
     "ce-lines": (
         "Bank statement lines",
         "h.STATEMENT_HEADER_ID h.STATEMENT_NUMBER l.STATEMENT_LINE_ID l.BOOKING_DATE l.AMOUNT",
-        "CE_STATEMENT_HEADERS h JOIN CE_STATEMENT_LINES l ON l.STATEMENT_HEADER_ID = h.STATEMENT_HEADER_ID",
+        (
+            "CE_STATEMENT_HEADERS h",
+            (
+                "CE_STATEMENT_LINES l",
+                "l.STATEMENT_HEADER_ID",
+                "h.STATEMENT_HEADER_ID",
+                False,
+            ),
+        ),
         "h.BANK_ACCOUNT_ID P_BANK_ACCOUNT_ID",
         "l.BOOKING_DATE",
         "STATEMENT_LINE_ID",
@@ -69,7 +100,7 @@ RECIPES = {
     "projects": (
         "Project register",
         "p.PROJECT_ID p.SEGMENT1:PROJECT_NUMBER p.ORG_ID p.START_DATE p.COMPLETION_DATE",
-        "PJF_PROJECTS_ALL_B p",
+        ("PJF_PROJECTS_ALL_B p",),
         "p.ORG_ID P_ORG_ID",
         "p.START_DATE",
         "PROJECT_ID",
@@ -78,7 +109,7 @@ RECIPES = {
     "scm-material": (
         "Inventory transactions",
         "t.TRANSACTION_ID t.ORGANIZATION_ID t.INVENTORY_ITEM_ID t.TRANSACTION_DATE t.TRANSACTION_QUANTITY t.TRANSACTION_UOM",
-        "INV_MATERIAL_TXNS t",
+        ("INV_MATERIAL_TXNS t",),
         "t.ORGANIZATION_ID P_INVENTORY_ORG_ID",
         "t.TRANSACTION_DATE",
         "TRANSACTION_ID",
@@ -87,7 +118,7 @@ RECIPES = {
     "hcm-assignment": (
         "Assignment snapshot",
         "a.ASSIGNMENT_ID a.BUSINESS_GROUP_ID a.ASSIGNMENT_TYPE a.ORGANIZATION_ID a.EFFECTIVE_START_DATE a.EFFECTIVE_END_DATE a.EFFECTIVE_SEQUENCE",
-        "PER_ALL_ASSIGNMENTS_M a",
+        ("PER_ALL_ASSIGNMENTS_M a",),
         "a.BUSINESS_GROUP_ID P_BUSINESS_GROUP_ID",
         "assignment",
         "ASSIGNMENT_ID",
@@ -140,9 +171,23 @@ def plan(name, config=None):
             raise ValueError("Duplicate projection")
         values.append(expression + " AS " + label)
         cols.append(label)
-    source = " FROM " + tables.replace(" LEFT JOIN ", " LEFT_JOIN ").replace(
-        " JOIN ", "\n JOIN "
-    ).replace(" LEFT_JOIN ", "\n LEFT JOIN ")
+    style = config.get("join_style", "legacy")
+    if style not in ("legacy", "ansi"):
+        raise ValueError("Expected legacy or ansi join style")
+    source = " FROM " + tables[0]
+    predicates = []
+    # The first key belongs to the incoming table, including the optional side.
+    for table, incoming, parent, optional in tables[1:]:
+        if flex and name == "gl-journal":
+            optional = False  # A chart of accounts filter requires a match.
+        if style == "ansi":
+            kind = "LEFT JOIN" if optional else "JOIN"
+            source += f"\n  {kind} {table} ON {incoming} = {parent}"
+        else:
+            source += ",\n       " + table
+            mark = "(+)" if optional else ""
+            predicates.append(f"{incoming}{mark} = {parent}")
+    clauses = predicates + clauses
     access = config.get("access")
     if access:
         if name == "hcm-assignment":
@@ -159,10 +204,6 @@ def plan(name, config=None):
             + " = "
             + field
             + ")"
-        )
-    if flex and name == "gl-journal":
-        source = source.replace(
-            "LEFT JOIN GL_CODE_COMBINATIONS", "JOIN GL_CODE_COMBINATIONS"
         )
     core = (
         "SELECT "

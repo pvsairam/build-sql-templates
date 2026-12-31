@@ -186,6 +186,19 @@ def save(path, obj):
     path.write_text(json.dumps(obj, indent=2), encoding="utf-8")
 
 
+def requested_join_style(request):
+    text = request.lower().replace("-", " ")
+    if re.search(r"\b(no|without|avoid|not|don't|do not use) (ansi|new style)\b", text):
+        return "legacy"
+    if re.search(r"\b(ansi|new style|modern joins?|explicit joins?)\b", text):
+        return "ansi"
+    if "(+)" in text or re.search(
+        r"\b(legacy|old style|traditional|comma joins?)\b", text
+    ):
+        return "legacy"
+    return None
+
+
 def build(
     command,
     out,
@@ -202,10 +215,14 @@ def build(
     catalog=None,
     approval=None,
     config=None,
+    join_style=None,
 ):
     from profiles import RECIPES, plan, write_plan
 
     config = dict(config or {})
+    join_style = join_style or requested_join_style(request or "")
+    if join_style is not None:
+        config["join_style"] = join_style
     evidence = {
         "status": "Local observations only. Confirm metadata, grain, access and business rules on the target tenant."
     }
@@ -490,6 +507,7 @@ if __name__ == "__main__":
     p.add_argument("--graph", type=Path, help="Use a local catalog graph for evidence")
     p.add_argument("--catalog", type=Path)
     p.add_argument("--approval", type=Path)
+    p.add_argument("--join-style", choices=("legacy", "ansi"))
     p.add_argument("--request")
     p.add_argument("--add", nargs="+", default=[])
     p.add_argument("--spec", type=Path)

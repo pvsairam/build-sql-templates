@@ -28,6 +28,58 @@ class Skills(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.path = Path(self.tmp.name)
 
+    def test_join_styles(self):
+        from build import requested_join_style
+
+        for text in ("ANSI", "new-style joins", "modern joins"):
+            self.assertEqual(requested_join_style(text), "ansi")
+        for text in ("old style", "no ANSI joins", "traditional joins"):
+            self.assertEqual(requested_join_style(text), "legacy")
+        for name in RECIPES:
+            legacy = plan(name)
+            ansi = plan(name, {"join_style": "ansi"})
+            for key in ("sql", "control"):
+                self.assertNotIn(" JOIN ", legacy[key])
+                self.assertNotIn(
+                    "Possible Cartesian product", review_sql(legacy[key])["review"]
+                )
+                if len(RECIPES[name][2]) > 1:
+                    self.assertIn(" JOIN ", ansi[key])
+        self.assertIn(
+            "Possible Cartesian product",
+            review_sql("SELECT a.id FROM a, b WHERE a.id = 1")["review"],
+        )
+
+    def test_optional_account(self):
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE GL_JE_HEADERS(LEDGER_ID, JE_HEADER_ID, STATUS, CURRENCY_CODE);
+            CREATE TABLE GL_JE_LINES(JE_HEADER_ID, JE_LINE_NUM, EFFECTIVE_DATE, CODE_COMBINATION_ID, ENTERED_DR, ENTERED_CR, ACCOUNTED_DR, ACCOUNTED_CR);
+            CREATE TABLE GL_CODE_COMBINATIONS(CODE_COMBINATION_ID, CHART_OF_ACCOUNTS_ID);
+            INSERT INTO GL_JE_HEADERS VALUES(1,2,'P','USD');
+            INSERT INTO GL_JE_LINES VALUES(2,1,3,4,10,0,10,0),(2,2,3,5,0,10,0,10);
+            INSERT INTO GL_CODE_COMBINATIONS VALUES(4,6);
+        """)
+        legacy = plan("gl-journal")["sql"]
+        self.assertIn("c.CODE_COMBINATION_ID(+) = l.CODE_COMBINATION_ID", legacy)
+        # SQLite lacks (+). Translate only this fixture's optional predicate.
+        condition = "c.CODE_COMBINATION_ID(+) = l.CODE_COMBINATION_ID"
+        translated = legacy.replace(
+            ",\n       GL_CODE_COMBINATIONS c",
+            " LEFT JOIN GL_CODE_COMBINATIONS c ON " + condition.replace("(+)", ""),
+        ).replace("AND " + condition, "")
+        binds = {"P_LEDGER_ID": 1, "P_FROM": 3, "P_TO": 3}
+        rows = db.execute(translated, binds).fetchall()
+        self.assertEqual([r[7] for r in rows], [6, None])
+        self.assertEqual(
+            rows,
+            db.execute(
+                plan("gl-journal", {"join_style": "ansi"})["sql"], binds
+            ).fetchall(),
+        )
+
     def test_skill_parity(self):
         for name in ("sql", "rtf", "xls", "xsl", "report"):
             path = Path("skills") / ("build-" + name) / "SKILL.md"
